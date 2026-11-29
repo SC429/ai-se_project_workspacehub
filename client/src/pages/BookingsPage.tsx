@@ -4,20 +4,18 @@ import { StatusPanel } from "../components/StatusPanel";
 import { useAuth } from "../hooks/useAuth";
 import { bookingService } from "../services/bookingService";
 import type { Booking } from "../types/models";
+import { formatDateTimeInput } from "../utils/date";
 import {
   type BookingFormState,
   validateBookingFormState,
 } from "../utils/bookingValidation";
-import {
-  canDeleteResources,
-  canEditBooking,
-} from "../utils/permissions";
+import { canDeleteResources, canEditBooking } from "../utils/permissions";
 
 const buildBookingFormState = (booking: Booking): BookingFormState => ({
   title: booking.title,
   description: booking.description,
-  startsAt: booking.startsAt,
-  endsAt: booking.endsAt,
+  startsAt: formatDateTimeInput(booking.startsAt),
+  endsAt: formatDateTimeInput(booking.endsAt),
 });
 
 export const BookingsPage = () => {
@@ -245,20 +243,10 @@ export const BookingsPage = () => {
       return;
     }
 
-    try {
-      await bookingService.delete(bookingId);
-      setBookings((current) =>
-        current.filter((booking) => booking._id !== bookingId),
-      );
-    } catch (error) {
-      setBookingErrors((current) => ({
-        ...current,
-        [bookingId]:
-          error instanceof Error
-            ? error.message
-            : "Unable to delete booking",
-      }));
-    }
+    await bookingService.delete(bookingId);
+    setBookings((current) =>
+      current.filter((booking) => booking._id !== bookingId),
+    );
   };
 
   if (!isFeatureEnabled("scheduling")) {
@@ -503,7 +491,7 @@ export const BookingsPage = () => {
                           }
                           onChange={(event) =>
                             handleEdit(
-                              booking._id,
+                              booking._id,  
                               "endsAt",
                               event.target.value,
                             )
