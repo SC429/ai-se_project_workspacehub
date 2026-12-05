@@ -28,7 +28,9 @@ export const BookingsPage = () => {
   const [bookingTouched, setBookingTouched] = useState<
     Record<string, Partial<Record<keyof BookingFormState, boolean>>>
   >({});
-  const [bookingErrors, setBookingErrors] = useState<Record<string, string>>({});
+  const [bookingErrors, setBookingErrors] = useState<Record<string, string>>(
+    {},
+  );
 
   const [createState, setCreateState] = useState<BookingFormState>({
     title: "",
@@ -215,9 +217,7 @@ export const BookingsPage = () => {
       );
 
       setBookings((current) =>
-        current.map((item) =>
-          item._id === bookingId ? updatedBooking : item,
-        ),
+        current.map((item) => (item._id === bookingId ? updatedBooking : item)),
       );
       setBookingEdits((current) => ({
         ...current,
@@ -227,9 +227,7 @@ export const BookingsPage = () => {
       setBookingErrors((current) => ({
         ...current,
         [bookingId]:
-          error instanceof Error
-            ? error.message
-            : "Unable to update booking",
+          error instanceof Error ? error.message : "Unable to update booking",
       }));
     }
   };
@@ -419,11 +417,7 @@ export const BookingsPage = () => {
                             markBookingTouched(booking._id, "title")
                           }
                           onChange={(event) =>
-                            handleEdit(
-                              booking._id,
-                              "title",
-                              event.target.value,
-                            )
+                            handleEdit(booking._id, "title", event.target.value)
                           }
                           value={formState?.title ?? booking.title}
                         />
@@ -450,8 +444,7 @@ export const BookingsPage = () => {
                           }
                           value={formState?.description ?? booking.description}
                         />
-                        {touched.description &&
-                        validationErrors.description ? (
+                        {touched.description && validationErrors.description ? (
                           <p className="mt-1 text-sm text-danger">
                             {validationErrors.description}
                           </p>
@@ -491,7 +484,7 @@ export const BookingsPage = () => {
                           }
                           onChange={(event) =>
                             handleEdit(
-                              booking._id,  
+                              booking._id,
                               "endsAt",
                               event.target.value,
                             )

@@ -21,10 +21,7 @@ export const bookingService = {
     );
   },
 
-  async update(
-    bookingId: string,
-    input: BookingCreateInput,
-  ): Promise<Booking> {
+  async update(bookingId: string, input: BookingCreateInput): Promise<Booking> {
     return unwrapResponse<Booking>(
       api.put<ApiEnvelope<Booking>>(`/bookings/${bookingId}`, input),
     );
