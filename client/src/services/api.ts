@@ -1,6 +1,6 @@
 import axios, { type AxiosResponse } from "axios";
 
-type ApiEnvelope<T> = {
+export type ApiEnvelope<T> = {
   data: T;
   message?: string;
 };
