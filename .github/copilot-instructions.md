@@ -1,10 +1,3 @@
-When writing functions, always:
-- Add descriptive JSDoc comments
-- Include input validation
-- Use early returns for error conditions
-- Add meaningful variable names
-- Include at least one example usage in comments
-
 # Copilot instructions for WorkspaceHub
 
 WorkspaceHub is a full-stack project and task tracker: an Express/Mongoose API and a React/Vite frontend, run as an npm workspaces monorepo (`client/`, `server/`).
@@ -33,9 +26,14 @@ WorkspaceHub is a full-stack project and task tracker: an Express/Mongoose API a
 ## Conventions
 
 - Every document is scoped to an `organizationId`; new models and queries must respect that scoping.
-- Frontend permission checks (`client/src/utils/permissions.ts`) mirror backend rules for UX only — the backend check is the real boundary and
-  must exist independently.
+- Frontend permission checks (`client/src/utils/permissions.ts`) mirror backend rules for UX only — the backend check is the real boundary and must exist independently.
 - Don't add a database field or endpoint for something the frontend can derive from data it already has.
+- When writing functions, always:
+  1. Add descriptive JSDoc comments
+  2. Include input validation
+  3. Use early returns for error conditions
+  4. Add meaningful variable names
+  5. Include at least one example usage in comments
 
 ## Build, test, and validate
 
