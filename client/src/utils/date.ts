@@ -6,6 +6,30 @@ export const formatDateTime = (value: string | null | undefined) => {
   return new Date(value).toLocaleString();
 };
 
+/**
+ * Formats a date as an abbreviated month and four-digit year.
+ *
+ * @param value - The date string to format; missing or invalid values return an empty string.
+ * @returns The formatted date, such as "Jan 2026", or an empty string for invalid input.
+ * @example
+ * formatDateMonthAndYear("2026-01-15"); // "Jan 2026"
+ */
+export const formatDateMonthAndYear = (value: string | null | undefined) => {
+  if (typeof value !== "string" || value.trim() === "") {
+    return "";
+  }
+
+  const parsedDate = new Date(value);
+  if (Number.isNaN(parsedDate.getTime())) {
+    return "";
+  }
+
+  return parsedDate.toLocaleDateString("en-US", {
+    month: "short",
+    year: "numeric",
+  });
+};
+
 export const formatDateInput = (value: string | null | undefined) => {
   if (!value) {
     return "";
