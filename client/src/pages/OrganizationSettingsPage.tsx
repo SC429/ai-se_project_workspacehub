@@ -37,9 +37,7 @@ export const OrganizationSettingsPage = () => {
       />
       <form
         className="rounded-3xl bg-white p-6 shadow-sm"
-        onSubmit={(event) => 
-          void handleSubmit(event)
-        }
+        onSubmit={(event) => void handleSubmit(event)}
       >
         <div className="space-y-4">
           <input
