@@ -7,8 +7,7 @@ WorkspaceHub is a full-stack project and task tracker: an Express/Mongoose API a
 - Backend: Express, Mongoose (MongoDB), TypeScript, JWT auth (`requireAuth`
   middleware).
 - Frontend: React, React Router, Tailwind CSS, Axios.
-- Tooling: ESLint 9 (flat config) + Prettier across both workspaces; Vitest
-  for client unit tests.
+- Tooling: ESLint 9 (flat config) + Prettier across both workspaces; Vitest for client unit tests.
 
 ## Project structure
 
@@ -49,8 +48,7 @@ WorkspaceHub is a full-stack project and task tracker: an Express/Mongoose API a
 - `server/src/app.ts`: middleware and route mounting.
 - `server/src/routes/taskRoutes.ts` + `taskController.ts` + `taskService.ts`:
   a complete reference slice for the 3-layer pattern.
-- `client/src/pages/TasksPage.tsx`: data loading, Tailwind conventions, and
-  permission-gated UI, all in one file.
+- `client/src/pages/TasksPage.tsx`: data loading, Tailwind conventions, and permission-gated UI, all in one file.
 
 ## Conditional constraints
 
