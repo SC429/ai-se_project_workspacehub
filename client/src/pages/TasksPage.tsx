@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { PageHeader } from "../components/PageHeader";
 import { StatusPanel } from "../components/StatusPanel";
 import { useAuth } from "../hooks/useAuth";
+import { TaskComments } from "./TaskComments";
 import { projectService } from "../services/projectService";
 import { taskService } from "../services/taskService";
 import { userService } from "../services/userService";
@@ -474,30 +475,32 @@ export const TasksPage = () => {
                         {taskErrors[task._id]}
                       </p>
                     ) : null}
-
-                    <div className="mt-4 flex flex-wrap gap-3">
-                      <button
-                        className="rounded-[10px] bg-ink px-4 py-2 text-sm font-medium text-white transition hover:opacity-80 active:opacity-70 disabled:cursor-not-allowed disabled:opacity-50"
-                        disabled={!canEdit}
-                        onClick={() => {
-                          handleSaveButtonClick(task._id);
-                        }}
-                        type="button"
-                      >
-                        Save
-                      </button>
-
-                      {canDeleteResources(user) ? (
+                    <div className="mt-4 basis-full space-y-4 rounded-2xl border border-slate-200 p-4">
+                      <div className="mt-4 flex flex-wrap gap-3">
                         <button
-                          className="rounded-[10px] px-4 py-2 text-sm font-normal text-danger transition hover:bg-rose-50 active:opacity-70"
+                          className="rounded-[10px] bg-ink px-4 py-2 text-sm font-medium text-white transition hover:opacity-80 active:opacity-70 disabled:cursor-not-allowed disabled:opacity-50"
+                          disabled={!canEdit}
                           onClick={() => {
-                            handleDeleteButtonClick(task._id);
+                            handleSaveButtonClick(task._id);
                           }}
                           type="button"
                         >
-                          Delete
+                          Save
                         </button>
-                      ) : null}
+
+                        {canDeleteResources(user) ? (
+                          <button
+                            className="rounded-[10px] px-4 py-2 text-sm font-normal text-danger transition hover:bg-rose-50 active:opacity-70"
+                            onClick={() => {
+                              handleDeleteButtonClick(task._id);
+                            }}
+                            type="button"
+                          >
+                            Delete
+                          </button>
+                        ) : null}
+                        <TaskComments taskId={task._id} users={users} />
+                      </div>
                     </div>
                   </article>
                 </li>
