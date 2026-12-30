@@ -1,40 +1,56 @@
 import { useState, type FormEvent } from "react";
+import { commentService } from "../services/commentService";
 import type { Comment, User } from "../types/models";
 
 interface TaskCommentsProps {
   taskId: string;
   users: User[];
+  commentCount: number;
 }
 
-const mockComments: Comment[] = [
-  {
-    _id: "comment-1",
-    organizationId: "organization-1",
-    taskId: "task-201",
-    authorId: "user-42",
-    content: "I added the latest copy for review.",
-    createdAt: "2026-10-13T10:30:00.000Z",
-    updatedAt: "2026-10-13T10:30:00.000Z",
-  },
-  {
-    _id: "comment-2",
-    organizationId: "organization-1",
-    taskId: "task-201",
-    authorId: "deleted-user",
-    content: "The previous version has been archived.",
-    createdAt: "2026-10-13T11:00:00.000Z",
-    updatedAt: "2026-10-13T11:00:00.000Z",
-  },
-];
-
-export const TaskComments = ({ taskId, users }: TaskCommentsProps) => {
+export const TaskComments = ({
+  taskId,
+  users,
+  commentCount,
+}: TaskCommentsProps) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [content, setContent] = useState("");
-  const [comments, setComments] = useState<Comment[]>(() =>
-    mockComments.filter((comment) => comment.taskId === taskId),
-  );
+  const [comments, setComments] = useState<Comment[]>([]);
+  const [hasLoaded, setHasLoaded] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isCreating, setIsCreating] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [createError, setCreateError] = useState<string | null>(null);
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleToggle = async () => {
+    if (isExpanded) {
+      setIsExpanded(false);
+      return;
+    }
+
+    setIsExpanded(true);
+
+    if (hasLoaded) {
+      return;
+    }
+
+    setIsLoading(true);
+    setLoadError(null);
+
+    try {
+      const nextComments = await commentService.list(taskId);
+      setComments(nextComments);
+      setHasLoaded(true);
+    } catch (error) {
+      setLoadError(
+        error instanceof Error ? error.message : "Unable to load comments",
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const trimmedContent = content.trim();
 
@@ -42,48 +58,67 @@ export const TaskComments = ({ taskId, users }: TaskCommentsProps) => {
       return;
     }
 
-    const now = new Date().toISOString();
-    setComments((current) => [
-      {
-        _id: `comment-${Date.now()}`,
-        organizationId: "organization-1",
-        taskId,
-        authorId: users[0]?._id ?? "unknown-author",
+    setIsCreating(true);
+    setCreateError(null);
+
+    try {
+      const comment = await commentService.create(taskId, {
         content: trimmedContent,
-        createdAt: now,
-        updatedAt: now,
-      },
-      ...current,
-    ]);
-    setContent("");
+      });
+      setComments((current) => [comment, ...current]);
+      setContent("");
+    } catch (error) {
+      setCreateError(
+        error instanceof Error ? error.message : "Unable to create comment",
+      );
+    } finally {
+      setIsCreating(false);
+    }
   };
 
   return (
     <>
       <button
         className="rounded-[10px] border border-slate-200 px-4 py-2 text-sm font-normal text-ink transition hover:bg-slate-50 active:opacity-70"
-        onClick={() => setIsExpanded((current) => !current)}
+        onClick={() => void handleToggle()}
         type="button"
       >
-        {isExpanded ? "Hide Comments" : `Show Comments (${comments.length})`}
+        {isExpanded ? "Hide Comments" : `Show Comments (${commentCount})`}
       </button>
 
       {isExpanded ? (
         <div className="rounded-3xl border border-slate-200 p-4">
-          <form className="space-y-3" onSubmit={handleSubmit}>
+          <form
+            className="space-y-3"
+            onSubmit={(event) => void handleSubmit(event)}
+          >
             <textarea
               className="min-h-24 w-full rounded-2xl border border-slate-200 px-4 py-3 transition hover:border-slate-300"
+              disabled={isCreating}
               onChange={(event) => setContent(event.target.value)}
               placeholder="Add a comment"
               value={content}
             />
             <button
               className="rounded-[10px] bg-ink px-4 py-2 text-sm font-medium text-white transition hover:opacity-80 active:opacity-70"
+              disabled={isCreating}
               type="submit"
             >
-              Add Comment
+              {isCreating ? "Adding..." : "Add Comment"}
             </button>
           </form>
+
+          {createError ? (
+            <p className="mt-3 text-sm text-danger">{createError}</p>
+          ) : null}
+
+          {isLoading ? (
+            <p className="mt-4 text-sm text-slate-500">Loading comments...</p>
+          ) : null}
+
+          {loadError ? (
+            <p className="mt-4 text-sm text-danger">{loadError}</p>
+          ) : null}
 
           <ul className="mt-4 space-y-3">
             {comments.map((comment) => {
