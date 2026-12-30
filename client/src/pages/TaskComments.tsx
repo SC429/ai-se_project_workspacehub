@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from "react";
+import { useAuth } from "../hooks/useAuth";
 import { commentService } from "../services/commentService";
 import type { Comment, User } from "../types/models";
+import { canManageComment } from "../utils/permissions";
 
 interface TaskCommentsProps {
   taskId: string;
@@ -13,6 +15,7 @@ export const TaskComments = ({
   users,
   commentCount,
 }: TaskCommentsProps) => {
+  const { user } = useAuth();
   const [isExpanded, setIsExpanded] = useState(false);
   const [content, setContent] = useState("");
   const [comments, setComments] = useState<Comment[]>([]);
@@ -21,6 +24,9 @@ export const TaskComments = ({
   const [isCreating, setIsCreating] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [createError, setCreateError] = useState<string | null>(null);
+  const [editingCommentId, setEditingCommentId] = useState<string | null>(null);
+  const [editingContent, setEditingContent] = useState("");
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const handleToggle = async () => {
     if (isExpanded) {
@@ -76,6 +82,54 @@ export const TaskComments = ({
     }
   };
 
+  const handleEdit = (comment: Comment) => {
+    setEditingCommentId(comment._id);
+    setEditingContent(comment.content);
+    setActionError(null);
+  };
+
+  const handleSaveEdit = async (commentId: string) => {
+    const trimmedContent = editingContent.trim();
+
+    if (!trimmedContent) {
+      return;
+    }
+
+    setActionError(null);
+
+    try {
+      const updatedComment = await commentService.update(taskId, commentId, {
+        content: trimmedContent,
+      });
+      setComments((current) =>
+        current.map((comment) =>
+          comment._id === commentId ? updatedComment : comment,
+        ),
+      );
+      setEditingCommentId(null);
+      setEditingContent("");
+    } catch (error) {
+      setActionError(
+        error instanceof Error ? error.message : "Unable to update comment",
+      );
+    }
+  };
+
+  const handleDelete = async (commentId: string) => {
+    setActionError(null);
+
+    try {
+      await commentService.delete(taskId, commentId);
+      setComments((current) =>
+        current.filter((comment) => comment._id !== commentId),
+      );
+    } catch (error) {
+      setActionError(
+        error instanceof Error ? error.message : "Unable to delete comment",
+      );
+    }
+  };
+
   return (
     <>
       <button
@@ -120,6 +174,10 @@ export const TaskComments = ({
             <p className="mt-4 text-sm text-danger">{loadError}</p>
           ) : null}
 
+          {actionError ? (
+            <p className="mt-4 text-sm text-danger">{actionError}</p>
+          ) : null}
+
           <ul className="mt-4 space-y-3">
             {comments.map((comment) => {
               const author = users.find(
@@ -134,10 +192,62 @@ export const TaskComments = ({
                   className="rounded-2xl border border-slate-200 p-3"
                   key={comment._id}
                 >
-                  <p className="text-sm font-medium text-ink">{authorName}</p>
-                  <p className="mt-1 text-sm text-slate-600">
-                    {comment.content}
-                  </p>
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="text-sm font-medium text-ink">
+                        {authorName}
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        {new Date(comment.createdAt).toLocaleString()}
+                      </p>
+                    </div>
+
+                    {canManageComment(user, comment) ? (
+                      <div className="flex gap-2">
+                        {editingCommentId !== comment._id ? (
+                          <button
+                            className="text-sm text-ink hover:underline"
+                            onClick={() => handleEdit(comment)}
+                            type="button"
+                          >
+                            Edit
+                          </button>
+                        ) : null}
+                        <button
+                          className="text-sm text-danger hover:underline"
+                          onClick={() => void handleDelete(comment._id)}
+                          type="button"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    ) : null}
+                  </div>
+
+                  <div className="mt-2">
+                    {editingCommentId === comment._id ? (
+                      <div className="flex-1 space-y-2">
+                        <input
+                          className="w-full rounded-2xl border border-slate-200 px-4 py-2"
+                          onChange={(event) =>
+                            setEditingContent(event.target.value)
+                          }
+                          value={editingContent}
+                        />
+                        <button
+                          className="rounded-[10px] bg-ink px-3 py-1 text-sm font-medium text-white"
+                          onClick={() => void handleSaveEdit(comment._id)}
+                          type="button"
+                        >
+                          Save
+                        </button>
+                      </div>
+                    ) : (
+                      <p className="text-sm text-slate-600">
+                        {comment.content}
+                      </p>
+                    )}
+                  </div>
                 </li>
               );
             })}

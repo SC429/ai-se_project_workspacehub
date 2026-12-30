@@ -111,10 +111,7 @@ export const TasksPage = () => {
         dueDate: createState.dueDate || null,
       });
 
-      setTasks((current) => [
-        { ...createdTask, commentCount: 0 },
-        ...current,
-      ]);
+      setTasks((current) => [{ ...createdTask, commentCount: 0 }, ...current]);
       setTaskEdits((current) => ({
         ...current,
         [createdTask._id]: buildTaskFormState(createdTask),

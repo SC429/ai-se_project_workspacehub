@@ -1,4 +1,4 @@
-import type { Booking, Project, Task, User } from "../types/models";
+import type { Booking, Comment, Project, Task, User } from "../types/models";
 import { UserRole } from "../types/models";
 
 export const isPrivilegedRole = (role?: UserRole | null) => {
@@ -23,6 +23,14 @@ export const canEditTask = (user: User | null, task: Task) => {
   }
 
   return isPrivilegedRole(user.role) || user._id === task.assignedTo;
+};
+
+export const canManageComment = (user: User | null, comment: Comment) => {
+  if (!user) {
+    return false;
+  }
+
+  return isPrivilegedRole(user.role) || user._id === comment.authorId;
 };
 
 export const canEditBooking = (user: User | null, booking: Booking) => {
