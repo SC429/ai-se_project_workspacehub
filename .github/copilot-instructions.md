@@ -27,7 +27,7 @@ WorkspaceHub is a full-stack project and task tracker: an Express/Mongoose API a
 - Every document is scoped to an `organizationId`; new models and queries must respect that scoping.
 - Frontend permission checks (`client/src/utils/permissions.ts`) mirror backend rules for UX only — the backend check is the real boundary and must exist independently.
 - Don't add a database field or endpoint for something the frontend can derive from data it already has.
-- When writing functions, always:
+- Apply the following requirements to all functions:
   1. Add descriptive JSDoc comments
   2. Include input validation
   3. Use early returns for error conditions

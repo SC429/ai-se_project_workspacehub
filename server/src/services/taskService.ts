@@ -56,7 +56,7 @@ export const listTasks = async (organizationId: string, projectId?: string) => {
     taskId: { $in: taskIds },
   });
   const commentCounts = new Map<string, number>();
-
+  
   for (const comment of comments) {
     const taskId = String(comment.taskId);
     commentCounts.set(taskId, (commentCounts.get(taskId) ?? 0) + 1);
